@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chitkara 1st Sem CGPA Calculator</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #d92638;
+      --primary-hover: #b91c2c;
+      --primary-soft: rgba(217, 38, 56, 0.1);
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.12);
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.08);
+      --radius: 16px;
+    }
+
+    html.dark {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #253047;
+      --primary: #ef4444;
+      --primary-hover: #dc2626;
+      --primary-soft: rgba(239, 68, 68, 0.16);
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.16);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px 48px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .result-card {
+      background: linear-gradient(135deg, #d92638 0%, #991b1b 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 14px 28px -10px rgba(217, 38, 56, 0.45);
+      margin-bottom: 16px;
+      text-align: center;
+      position: sticky;
+      top: 12px;
+      z-index: 10;
+    }
+
+    .result-label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.9;
+      font-weight: 600;
+    }
+
+    .cgpa-value {
+      font-size: 3.1rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin: 6px 0;
+      letter-spacing: -0.03em;
+    }
+
+    .result-meta {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      font-size: 0.84rem;
+      opacity: 0.95;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-badge {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .credit-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toggle-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-switch {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--border);
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+
+    .slider-switch:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.25s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider-switch {
+      background-color: var(--success);
+    }
+
+    input:checked + .slider-switch:before {
+      transform: translateX(22px);
+    }
+
+    /* Grade Pills */
+    .grade-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 440px) {
+      .grade-pills {
+        grid-template-columns: repeat(7, 1fr);
+      }
+    }
+
+    .grade-pill {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      padding: 10px 4px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .grade-pill span {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .grade-pill:hover {
+      border-color: var(--primary);
+    }
+
+    .grade-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .grade-pill.active span {
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* Subject Rows */
+    .subject-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .subject-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .subject-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .subject-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .grade-chip {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-left: 6px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    input[type="number"] {
+      width: 66px;
+      padding: 7px 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .tip-box {
+      background: var(--success-soft);
+      color: var(--text);
+      border: 1px solid rgba(5, 150, 105, 0.25);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .tip-box strong {
+      color: var(--success);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary);
+    }
+
+    .scale-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      margin-top: 6px;
+    }
+
+    .scale-table th, .scale-table td {
+      padding: 6px 8px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .scale-table th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Chitkara 1st Sem CGPA</h1>
+        <p>CSE Core &bull; Official Grading Scale</p>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button">🌙 Dark</button>
+    </header>
+
+    <div class="result-card">
+      <div class="result-label">Estimated CGPA</div>
+      <div class="cgpa-value" id="cgpaDisplay">9.00</div>
+      <div class="result-meta">
+        <span class="pill-badge" id="pointsDisplay">180 / 200 pts</span>
+        <span class="pill-badge" id="creditsDisplay">20 Graded Credits</span>
+      </div>
+    </div>
+
+    <div class="tip-box" id="tipBox">
+      Calculating milestone tips...
+    </div>
+
+    <!-- Management Default -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Management (Certificate)</div>
+        <span class="credit-tag">2 Credits</span>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <strong style="font-size: 0.9rem;">Include as O Grade (20 pts)</strong>
+          <div class="toggle-desc" id="mgmtDesc">Full credit counted (20 total credits). Toggle off if Pass/Fail (18 credits).</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="mgmtToggle" checked />
+          <span class="slider-switch"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- AI Grade Pills -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">AI (Artificial Intelligence)</div>
+        <span class="credit-tag" id="aiPointsTag">2 Credits &bull; 16 pts</span>
+      </div>
+      <div class="grade-pills" id="aiPills">
+        <button type="button" class="grade-pill" data-grade="O" data-point="10">O<span>10</span></button>
+        <button type="button" class="grade-pill" data-grade="A" data-point="9">A<span>9</span></button>
+        <button type="button" class="grade-pill active" data-grade="B" data-point="8">B<span>8</span></button>
+        <button type="button" class="grade-pill" data-grade="C" data-point="7">C<span>7</span></button>
+        <button type="button" class="grade-pill" data-grade="D" data-point="6">D<span>6</span></button>
+        <button type="button" class="grade-pill" data-grade="E" data-point="4.5">E<span>4.5</span></button>
+        <button type="button" class="grade-pill" data-grade="F" data-point="0">F<span>0</span></button>
+      </div>
+    </div>
+
+    <!-- 4-Credit Core Subjects -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Core Subjects (Marks out of 100)</div>
+        <span class="credit-tag">4 Credits Each</span>
+      </div>
+
+      <div class="subject-item" data-subject="IWT">
+        <div class="subject-top">
+          <div>
+            <span class="subject-name">IWT</span>
+            <span class="grade-chip" id="grade-IWT">O (10)</span>
+          </div>
+          <span style="font-size:0.8rem; color:var(--muted);" id="pts-IWT">40 pts</span>
+        </div>
+        <div class="controls">
+          <input type="range" min="0" max="100" value="84" id="range-IWT" />
+          <input type="number" min="0" max="100" value="84" id="num-IWT" />
+        </div>
+      </div>
+
+      <div class="subject-item" data-subject="FCS">
+        <div class="subject-top">
+          <div>
+            <span class="subject-name">FCS</span>
+            <span class="grade-chip" id="grade-FCS">O (10)</span>
+          </div>
+          <span style="font-size:0.8rem; color:var(--muted);" id="pts-FCS">40 pts</span>
+        </div>
+        <div class="controls">
+          <input type="range" min="0" max="100" value="84" id="range-FCS" />
+          <input type="number" min="0" max="100" value="84" id="num-FCS" />
+        </div>
+      </div>
+
+      <div class="subject-item" data-subject="SPC">
+        <div class="subject-top">
+          <div>
+            <span class="subject-name">SPC</span>
+            <span class="grade-chip" id="grade-SPC">B (8)</span>
+          </div>
+          <span style="font-size:0.8rem; color:var(--muted);" id="pts-SPC">32 pts</span>
+        </div>
+        <div class="controls">
+          <input type="range" min="0" max="100" value="63" id="range-SPC" />
+          <input type="number" min="0" max="100" value="63" id="num-SPC" />
+        </div>
+      </div>
+
+      <div class="subject-item" data-subject="LAC">
+        <div class="subject-top">
+          <div>
+            <span class="subject-name">LAC</span>
+            <span class="grade-chip" id="grade-LAC">B (8)</span>
+          </div>
+          <span style="font-size:0.8rem; color:var(--muted);" id="pts-LAC">32 pts</span>
+        </div>
+        <div class="controls">
+          <input type="range" min="0" max="100" value="62" id="range-LAC" />
+          <input type="number" min="0" max="100" value="62" id="num-LAC" />
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="copyBtn" type="button">Copy Summary for WhatsApp</button>
+      <button class="btn btn-secondary" id="resetBtn" type="button">Reset</button>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="card-title" style="margin-bottom:6px;">Official Grading Scale</div>
+      <table class="scale-table">
+        <thead>
+          <tr>
+            <th>Marks</th>
+            <th>Grade</th>
+            <th>Meaning</th>
+            <th>Points</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>80 – 100</td><td><strong>O</strong></td><td>Outstanding</td><td>10</td></tr>
+          <tr><td>70 – 79</td><td><strong>A</strong></td><td>Excellent</td><td>9</td></tr>
+          <tr><td>60 – 69</td><td><strong>B</strong></td><td>Very Good</td><td>8</td></tr>
+          <tr><td>55 – 59</td><td><strong>C</strong></td><td>Good</td><td>7</td></tr>
+          <tr><td>50 – 54</td><td><strong>D</strong></td><td>Above Average</td><td>6</td></tr>
+          <tr><td>—</td><td><strong>E</strong></td><td>Marginal Pass</td><td>4.5</td></tr>
+          <tr><td>0 – 49 / Absent</td><td><strong>F / I</strong></td><td>Fail / Incomplete</td><td>0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      100% private &bull; Runs locally in your browser &bull; No data is collected
+    </footer>
+  </div>
+
+  <script>
+    const subjects = ["IWT", "FCS", "SPC", "LAC"];
+    let aiGrade = "B";
+    let aiPoint = 8;
+
+    function getGradeInfo(marks) {
+      if (marks >= 80) return { grade: "O", point: 10 };
+      if (marks >= 70) return { grade: "A", point: 9 };
+      if (marks >= 60) return { grade: "B", point: 8 };
+      if (marks >= 55) return { grade: "C", point: 7 };
+      if (marks >= 50) return { grade: "D", point: 6 };
+      return { grade: "F", point: 0 };
+    }
+
+    function calculate() {
+      const includeMgmt = document.getElementById("mgmtToggle").checked;
+      let totalWeighted = 0;
+      let totalCredits = 16 + 2; // 4x4 core + 2 AI
+
+      if (includeMgmt) {
+        totalCredits += 2;
+        totalWeighted += 20; // 2 * 10
+        document.getElementById("mgmtDesc").textContent =
+          "Full credit counted (20 total credits). Toggle off if Pass/Fail (18 credits).";
+      } else {
+        document.getElementById("mgmtDesc").textContent =
+          "Excluded as Pass/Fail (18 graded credits only).";
+      }
+
+      totalWeighted += aiPoint * 2;
+      document.getElementById("aiPointsTag").textContent = `2 Credits • ${aiPoint * 2} pts`;
+
+      const summaryLines = [];
+      subjects.forEach((sub) => {
+        const val = Math.min(100, Math.max(0, Number(document.getElementById(`num-${sub}`).value) || 0));
+        const info = getGradeInfo(val);
+        const weighted = info.point * 4;
+        totalWeighted += weighted;
+
+        document.getElementById(`grade-${sub}`).textContent = `${info.grade} (${info.point})`;
+        document.getElementById(`pts-${sub}`).textContent = `${weighted} pts`;
+        summaryLines.push(`${sub}: ${val} (${info.grade})`);
+      });
+
+      const cgpa = totalWeighted / totalCredits;
+      document.getElementById("cgpaDisplay").textContent = cgpa.toFixed(2);
+      document.getElementById("pointsDisplay").textContent = `${totalWeighted} / ${totalCredits * 10} pts`;
+      document.getElementById("creditsDisplay").textContent = `${totalCredits} Graded Credits`;
+
+      // Milestone Tip
+      const tipBox = document.getElementById("tipBox");
+      if (cgpa >= 9.5) {
+        tipBox.innerHTML = `<strong>Milestone cleared!</strong> You are at <strong>${cgpa.toFixed(2)} CGPA</strong> (above 9.50).`;
+      } else {
+        const neededPts = Math.ceil(9.5 * totalCredits - totalWeighted);
+        tipBox.innerHTML = `<strong>Tip for 9.50+:</strong> You need <strong>${neededPts} more weighted point${neededPts === 1 ? "" : "s"}</strong> (e.g., each 4-credit subject moving up one grade adds +4 pts; jumping B → O adds +8 pts).`;
+      }
+
+      return { cgpa, totalWeighted, totalCredits, includeMgmt, summaryLines };
+    }
+
+    // Sync sliders & number inputs
+    subjects.forEach((sub) => {
+      const range = document.getElementById(`range-${sub}`);
+      const num = document.getElementById(`num-${sub}`);
+
+      range.addEventListener("input", () => {
+        num.value = range.value;
+        calculate();
+      });
+
+      num.addEventListener("input", () => {
+        let v = Number(num.value);
+        if (v > 100) v = 100;
+        if (v < 0) v = 0;
+        range.value = isNaN(v) ? 0 : v;
+        calculate();
+      });
+    });
+
+    // AI Grade Pills
+    document.querySelectorAll("#aiPills .grade-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#aiPills .grade-pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        aiGrade = btn.dataset.grade;
+        aiPoint = parseFloat(btn.dataset.point);
+        calculate();
+      });
+    });
+
+    // Management Toggle
+    document.getElementById("mgmtToggle").addEventListener("change", calculate);
+
+    // Copy Summary
+    document.getElementById("copyBtn").addEventListener("click", () => {
+      const res = calculate();
+      const text = [
+        `*Chitkara 1st Sem CGPA: ${res.cgpa.toFixed(2)}*`,
+        `(${res.totalWeighted}/${res.totalCredits * 10} pts, ${res.totalCredits} credits)`,
+        "",
+        ...res.summaryLines,
+        `AI: ${aiGrade} (${aiPoint})`,
+        `Management: ${res.includeMgmt ? "O (10)" : "Pass/Fail (Excluded)"}`
+      ].join("\n");
+
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById("copyBtn");
+        const old = btn.textContent;
+        btn.textContent = "Copied! Ready to paste ✓";
+        setTimeout(() => (btn.textContent = old), 1800);
+      });
+    });
+
+    // Reset
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      const defaults = { IWT: 84, FCS: 84, SPC: 63, LAC: 62 };
+      subjects.forEach((sub) => {
+        document.getElementById(`range-${sub}`).value = defaults[sub];
+        document.getElementById(`num-${sub}`).value = defaults[sub];
+      });
+      document.getElementById("mgmtToggle").checked = true;
+      document.querySelectorAll("#aiPills .grade-pill").forEach((b) => {
+        b.classList.toggle("active", b.dataset.grade === "B");
+      });
+      aiGrade = "B";
+      aiPoint = 8;
+      calculate();
+    });
+
+    // Theme Toggle
+    const themeToggle = document.getElementById("themeToggle");
+    themeToggle.addEventListener("click", () => {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle("dark");
+      themeToggle.textContent = isDark ? "☀️ Light" : "🌙 Dark";
+    });
+
+    // Initial run
+    calculate();
+  </script>
+</body>
+</html>
